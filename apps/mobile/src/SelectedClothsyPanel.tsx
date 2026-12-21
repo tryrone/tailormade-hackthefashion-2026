@@ -49,17 +49,21 @@ export function SelectedClothsyPanel({
   image,
   busy,
   onQuote,
+  initialKind = 'top',
+  browserStandardPortrait,
 }: {
   image: Picked;
   busy: boolean;
   onQuote: () => void;
+  initialKind?: GarmentKind;
+  browserStandardPortrait?: string;
 }) {
   const { data, session, demo } = useApp();
   const [open, setOpen] = useState(false);
   const [alternate, setAlternate] = useState<Picked | null>(null);
-  const [kind, setKind] = useState<GarmentKind>('top');
+  const [kind, setKind] = useState<GarmentKind>(initialKind);
   const [agreed, setAgreed] = useState(false);
-  const [useStock, setUseStock] = useState(false);
+  const [useStock, setUseStock] = useState(Boolean(browserStandardPortrait));
   const [avatar, setAvatar] = useState<{ identity: string; uri: string } | null>(null);
   const [result, setResult] = useState('');
   const [attemptId, setAttemptId] = useState('');
@@ -85,7 +89,10 @@ export function SelectedClothsyPanel({
     useMeasured ? model : 'stock',
     captureVersion,
   ]);
-  const currentAvatar = avatar?.identity === inputModel ? avatar.uri : '';
+  const currentAvatar =
+    (useStock && Platform.OS === 'web' && form === 'masculine' && browserStandardPortrait) ||
+    (avatar?.identity === inputModel ? avatar.uri : '');
+
   const identity = JSON.stringify([inputModel, chosen.uri, kind]);
   const current = useRef(identity);
   current.current = identity;
@@ -334,7 +341,7 @@ export function SelectedClothsyPanel({
                       onPress={() => setUseStock(true)}
                     />
                   )}
-                  {useStock && model.status === 'ready' && (
+                  {useStock && !browserStandardPortrait && model.status === 'ready' && (
                     <Action
                       title="Use my measured model instead"
                       secondary

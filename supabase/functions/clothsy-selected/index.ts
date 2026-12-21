@@ -64,6 +64,14 @@ export async function handler(req: Request) {
       return message('image_limit', 400);
     }
     if (!payload || typeof payload !== 'object') return message('invalid_request', 400);
+    if (payload.action === 'judge_access') {
+      return !serverTest &&
+        owner !== tester &&
+        owner === Deno.env.get('CLOTHSY_SELECTED_JUDGE_USER_ID')
+        ? json({ status: 'judge_access' })
+        : message('not_enabled_for_account', 403);
+    }
+
     const db = service();
     const auth = { Authorization: 'Bearer ' + env('CLOTHSY_API_KEY') };
     const provider = (path: string, init: RequestInit = {}) =>

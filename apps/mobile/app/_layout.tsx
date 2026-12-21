@@ -1,3 +1,4 @@
+import { JudgeBrowserPreview } from '../src/JudgeBrowserPreview';
 import { SubmissionLoader } from '../src/SubmissionLoader';
 import { FeedbackHost } from '../src/feedback';
 import { UpdateBanner } from '../src/UpdateBanner';
@@ -33,6 +34,8 @@ import { LaunchPresentation, type WelcomeArtFrame } from '../src/LaunchPresentat
 import { LaunchMotionView, type LaunchKeyframes } from '../src/LaunchMotion';
 const launchExitFrames: LaunchKeyframes = { '0%': { opacity: 1 }, '100%': { opacity: 0 } };
 if (Platform.OS !== 'web') void SplashScreen.preventAutoHideAsync().catch(() => {});
+const judgeBrowser = Platform.OS === 'web' && process.env.EXPO_PUBLIC_JUDGE_BROWSER === 'true';
+
 function NotificationRouting() {
   useNotificationRouting();
   return null;
@@ -73,6 +76,20 @@ function BootstrapReadiness({
   return null;
 }
 export default function Layout() {
+  if (judgeBrowser)
+    return (
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <Provider>
+          <BottomSheetModalProvider>
+            <JudgeBrowserPreview />
+          </BottomSheetModalProvider>
+        </Provider>
+      </GestureHandlerRootView>
+    );
+  return <AppLayout />;
+}
+
+function AppLayout() {
   const [fontFallback, setFontFallback] = useState(false);
   const [launchVisible, setLaunchVisible] = useState(true);
   const [introComplete, setIntroComplete] = useState(false);

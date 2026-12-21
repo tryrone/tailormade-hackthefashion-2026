@@ -26,3 +26,24 @@ For a separate live deployment, use a local Supabase stack (localhost is permitt
 ## Third-party assets
 
 The body-model source assets use CC0; see `scripts/body-model/LICENSE.ASSETS.md` and `scripts/body-model/PROVENANCE.md`. The bundled Three.js library carries its license in `apps/mobile/src/body3d/THREE-LICENSE.txt`. Navigation icon and font notices accompany their respective assets. The brand illustration provenance is in `apps/mobile/assets/expressive/README.md`. The competition video and garment fixture must be reviewed separately for image rights before publication.
+
+## Browser fallback for judges
+
+The fallback signs into a dedicated, time-limited staging account, with
+server-side account and expiry checks. It accepts a garment image, discloses its
+standard 3D model frame, and invokes Clothsy only after consent. The browser
+quote preview is read-only and cannot create orders.
+
+To reproduce the restricted export, configure a local `apps/mobile/.env.local`
+with the verified public staging URL and its public Supabase anon key. This file
+must not be committed. Set `CLOTHSY_SELECTED_JUDGE_USER_ID` and
+`CLOTHSY_SELECTED_JUDGE_UNTIL` only in the staging backend. No Clothsy key, judge
+login, or other server credentials belong in the repo or browser assets.
+
+```sh
+node scripts/export-hackthefashion-judge.mjs /tmp/tailormade-judge-site /tmp/tailormade-judge-binding.json
+```
+
+The sample garment and model are both synthetic, described in
+`docs/fixtures/hackthefashion/README.md`. Use the organizer-only test access
+instructions from the submitter to try the live deployment.
