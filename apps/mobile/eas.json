@@ -1,0 +1,18 @@
+{
+  "cli": { "appVersionSource": "local" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "staging",
+      "env": { "APP_ENV": "staging" }
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "staging",
+      "env": { "APP_ENV": "staging" },
+      "android": { "buildType": "apk" }
+    },
+    "production": { "channel": "production", "env": { "APP_ENV": "production" } }
+  }
+}

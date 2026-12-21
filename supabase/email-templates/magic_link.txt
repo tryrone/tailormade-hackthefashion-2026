@@ -1,0 +1,7 @@
+Your studio is ready.
+
+Use this secure, one-time link to sign in to TailorMade.
+
+{{ .ConfirmationURL }}
+
+If you did not request this email, you can ignore it. Never share your sign-in link.

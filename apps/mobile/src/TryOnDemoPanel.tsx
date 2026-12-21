@@ -1,0 +1,248 @@
+import React, { useEffect, useReducer, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { brandColors as c } from '@tailormade/core';
+import { ReferenceImage } from './OutfitUI';
+import { Sheet } from './Sheet';
+import { Notice, Txt } from './ui';
+import { clothsyLiveDemo, sampleMatch, tryOnDemoPhase, type DemoSize } from './tryOnDemo';
+import { client, configured } from './client';
+
+const simulateFailure = process.env.EXPO_PUBLIC_CLOTHSY_MOCK_FAILURE === 'true';
+
+export function TryOnDemoPanel({
+  uri,
+  busy,
+  onQuote,
+}: {
+  uri: string;
+  busy: boolean;
+  onQuote: () => void;
+}) {
+  const [screen, open] = useState<'preview' | 'find' | null>(null);
+  const [size, setSize] = useState<DemoSize>('M');
+  const [phase, dispatch] = useReducer(tryOnDemoPhase, 'idle');
+  const [resultUrl, setResultUrl] = useState('');
+  const [pending, setPending] = useState(false);
+  const [quota, setQuota] = useState(false);
+  const locked = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  const start = async () => {
+    if (locked.current || (phase !== 'idle' && phase !== 'unavailable') || quota) return;
+    setPending(false);
+    dispatch('start');
+    if (!clothsyLiveDemo) return;
+    locked.current = true;
+    try {
+      if (!configured) throw new Error('Not configured');
+      const { data, error } = await client.functions.invoke('clothsy-demo', { body: {} });
+      if (!alive.current) return;
+      if (error) throw error;
+      if (data?.status === 'ready' && typeof data.imageUrl === 'string') {
+        setResultUrl(data.imageUrl);
+        dispatch('ready');
+      } else {
+        setPending(data?.status === 'pending');
+        setQuota(data?.status === 'quota');
+        dispatch('unavailable');
+      }
+    } catch {
+      if (alive.current) dispatch('unavailable');
+    } finally {
+      locked.current = false;
+    }
+  };
+  useEffect(() => {
+    if (clothsyLiveDemo || phase !== 'generating') return;
+    const timer = setTimeout(() => dispatch(simulateFailure ? 'unavailable' : 'ready'), 500);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  const match = sampleMatch(size);
+  const quote = () => {
+    if (busy) return;
+    open(null);
+    onQuote();
+  };
+  return (
+    <View
+      style={{
+        padding: 18,
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: c.line,
+        backgroundColor: c.soft,
+        gap: 10,
+      }}
+    >
+      <Txt variant="supporting" style={{ fontWeight: '700' }}>
+        Try on a sample outfit
+      </Txt>
+      <Txt muted variant="supporting">
+        See a sample on a demo model. Your reference photo stays with your quote.
+      </Txt>
+      <PreviewAction
+        label={phase === 'idle' ? 'Generate sample try-on' : 'Open sample try-on'}
+        disabled={busy}
+        onPress={() => {
+          open('preview');
+          if (phase === 'idle') void start();
+        }}
+      />
+      <Sheet
+        open={screen !== null}
+        title={screen === 'find' ? 'Choose a sample size' : 'Sample try-on'}
+        onClose={() => open(null)}
+        resetKey={screen ?? undefined}
+      >
+        {screen === 'find' ? (
+          <View style={{ gap: 14 }}>
+            <Txt muted variant="supporting">
+              These sizes show how matching works. There’s no live inventory or checkout.
+            </Txt>
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel="Sample size"
+              style={{ flexDirection: 'row', gap: 12 }}
+            >
+              {(['M', 'XL'] as const).map((option) => (
+                <PreviewAction
+                  key={option}
+                  label={'Size ' + option}
+                  selected={size === option}
+                  onPress={() => setSize(option)}
+                />
+              ))}
+            </View>
+            <Notice>
+              <Txt accessibilityLiveRegion="polite">
+                {match ? 'Example match in ' + match.size : 'No sample match in this size'}
+              </Txt>
+            </Notice>
+            <PreviewAction label="Get it made instead" disabled={busy} onPress={quote} />
+            <PreviewAction label="Back to preview" secondary onPress={() => open('preview')} />
+          </View>
+        ) : (
+          <View style={{ gap: 14 }}>
+            {resultUrl ? (
+              <>
+                <View style={{ alignItems: 'center' }}>
+                  <ReferenceImage
+                    uri={resultUrl}
+                    label="Clothsy generated sample try-on"
+                    width={232}
+                    height={264}
+                  />
+                </View>
+                <Txt muted variant="supporting">
+                  Generated by Clothsy using the demo garment and model. This shows the style, not
+                  how it will fit.
+                </Txt>
+              </>
+            ) : phase === 'generating' ? (
+              <View
+                accessibilityLiveRegion="polite"
+                style={{ alignItems: 'center', paddingVertical: 24, gap: 10 }}
+              >
+                <ActivityIndicator accessibilityLabel="Preparing preview" />
+                <Txt variant="supporting">
+                  {clothsyLiveDemo ? 'Clothsy is generating the sample…' : 'Simulating preview…'}
+                </Txt>
+                <Txt muted variant="supporting">
+                  You can continue to your quote while you wait.
+                </Txt>
+              </View>
+            ) : phase === 'unavailable' ? (
+              <>
+                <Notice>
+                  {pending
+                    ? 'Clothsy is still processing the sample.'
+                    : quota
+                      ? 'No preview credits are available.'
+                      : 'Clothsy couldn’t generate the sample.'}
+                </Notice>
+                {!quota && (
+                  <PreviewAction
+                    label={pending ? 'Check again' : 'Retry sample try-on'}
+                    secondary
+                    onPress={() => void start()}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <Notice>Mock preview complete. No try-on image was generated.</Notice>
+                <View style={{ alignItems: 'center' }}>
+                  <ReferenceImage
+                    uri={uri}
+                    label="Original garment reference"
+                    width={220}
+                    height={210}
+                  />
+                </View>
+              </>
+            )}
+            <PreviewAction
+              label={phase === 'ready' ? 'Continue to tailor quote' : 'Continue without preview'}
+              disabled={busy}
+              onPress={quote}
+            />
+            <PreviewAction label="See sample sizes" secondary onPress={() => open('find')} />
+          </View>
+        )}
+      </Sheet>
+    </View>
+  );
+}
+
+function PreviewAction({
+  label,
+  secondary = false,
+  selected,
+  disabled = false,
+  onPress,
+}: {
+  label: string;
+  secondary?: boolean;
+  selected?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const choice = selected !== undefined;
+  const filled = choice ? selected : !secondary;
+  return (
+    <Pressable
+      accessibilityRole={choice ? 'radio' : 'button'}
+      accessibilityLabel={label}
+      aria-checked={choice ? selected : undefined}
+      accessibilityState={choice ? { checked: selected, disabled } : { disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 48,
+        flex: choice ? 1 : undefined,
+        borderRadius: 16,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: filled ? '#6D3BCB' : c.line,
+        backgroundColor: filled ? '#6D3BCB' : c.surface,
+        opacity: disabled ? 0.5 : pressed ? 0.82 : 1,
+      })}
+    >
+      <Txt
+        variant="supporting"
+        style={{ color: filled ? '#FFFFFF' : '#201731', textAlign: 'center', fontWeight: '700' }}
+      >
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}

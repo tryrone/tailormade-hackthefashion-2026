@@ -1,0 +1,40 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.expo/
+dist/
+coverage/
+.playwright-mcp/
+.supabase/
+*.tsbuildinfo
+.DS_Store
+test-results/
+playwright-report/
+.deployments/
+backups/
+apps/mobile/android/
+
+# Private garment worker scratch data / Python bytecode
+.garment-runs/
+__pycache__/
+*.pyc
+
+# Local Supabase linkage and private deployment environments
+supabase/.temp/
+.garment-worker/
+
+# Server-side garment worker credential files
+**/worker.env
+
+# Local Xcode artifacts and signing material
+**/.xcode.env.local
+**/Pods/
+**/DerivedData/
+**/xcuserdata/
+**/build/
+*.ipa
+*.p8
+*.p12
+*.mobileprovision
+*.xcarchive

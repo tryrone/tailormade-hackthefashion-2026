@@ -1,0 +1,7 @@
+node_modules
+dist
+.expo
+.playwright-mcp
+package-lock.json
+supabase/migrations
+supabase/functions/deno.lock

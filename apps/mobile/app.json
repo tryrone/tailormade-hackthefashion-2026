@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "TailorMade",
+    "slug": "tailormade",
+    "scheme": "tailormade",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/made-together-icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tailormade.pilot",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "buildNumber": "19"
+    },
+    "android": {
+      "package": "com.tailormade.pilot",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/made-together-adaptive.png",
+        "backgroundColor": "#7041D9"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/made-together-favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/made-together-splash.png",
+          "imageWidth": 84,
+          "resizeMode": "contain",
+          "backgroundColor": "#FBFAF7"
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose outfit references and order progress photos."
+        }
+      ],
+      "expo-notifications",
+      "@react-native-community/datetimepicker",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "appEnvironment": "staging",
+      "router": {},
+      "eas": {
+        "projectId": "28e7eb75-3afc-4d71-aedb-881d968e2831"
+      }
+    }
+  }
+}

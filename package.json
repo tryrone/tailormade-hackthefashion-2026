@@ -1,0 +1,50 @@
+{
+  "name": "tailormade",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start -w @tailormade/mobile",
+    "admin": "npm run dev -w @tailormade/admin",
+    "website": "npm run dev -w @tailormade/website",
+    "build:website": "npm run build -w @tailormade/website",
+    "test:website": "npm run test -w @tailormade/website",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "build:admin": "npm run build -w @tailormade/admin",
+    "export:mobile": "npm run export -w @tailormade/mobile",
+    "test:ui": "playwright test",
+    "test:ui:baseline": "node scripts/test-browser-baseline.mjs",
+    "test:lifecycle": "node scripts/test-order-lifecycle.mjs",
+    "test:edge": "DENO_NO_PACKAGE_JSON=1 npx --yes deno@2.9.6 test --node-modules-dir=none --allow-env --allow-net supabase/functions/edge.test.ts supabase/functions/payments.test.ts supabase/functions/reference-preview.test.ts supabase/functions/design-analysis.test.ts supabase/functions/places.test.ts",
+    "check:edge": "DENO_NO_PACKAGE_JSON=1 npx --yes deno@2.9.6 check --node-modules-dir=none supabase/functions/checkout/index.ts supabase/functions/paystack-webhook/index.ts supabase/functions/notification-worker/index.ts supabase/functions/invite-maker/index.ts supabase/functions/email-worker/index.ts supabase/functions/bachs-webhook/index.ts supabase/functions/korapay-webhook/index.ts supabase/functions/deletion-worker/index.ts supabase/functions/operations-health/index.ts supabase/functions/reference-preview-worker/index.ts supabase/functions/reference-preview-asset/index.ts supabase/functions/design-analysis/index.ts supabase/functions/places/index.ts",
+    "format": "prettier --write apps packages tests supabase/functions *.ts *.json docs README.md",
+    "format:check": "prettier --check apps packages tests supabase/functions *.ts *.json docs README.md",
+    "build:body-guide": "node scripts/build-body-guide.mjs",
+    "test:garment": "python3 -m unittest discover -s scripts/garment-pipeline -p \"test_*.py\"",
+    "worker:garment": "node --experimental-strip-types scripts/garment-pipeline/worker.ts",
+    "reconstruction:prepare": "node --experimental-strip-types scripts/reconstruction/cli.mjs prepare",
+    "reconstruction:preflight": "node --experimental-strip-types scripts/reconstruction/cli.mjs preflight",
+    "reconstruction:inspect": "node --experimental-strip-types scripts/inspect-reconstruction.ts",
+    "reconstruction:preprocess": "node --experimental-strip-types scripts/reconstruction/preprocess.mjs",
+    "test:reconstruction": "vitest run tests/reconstruction-*.test.ts tests/frozen-body.test.ts tests/garment-diagnostics.test.ts --cache=false",
+    "test:reconstruction:python": "python3 -m unittest discover -s scripts/reconstruction -p \"test_*.py\" && python3 -m unittest discover -s scripts/reconstruction/controller-deploy -p \"test_*.py\""
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^22.18.0",
+    "@types/three": "^0.186.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.9.10",
+    "typescript": "~5.9.2",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+}

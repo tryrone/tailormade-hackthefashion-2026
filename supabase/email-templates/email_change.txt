@@ -1,0 +1,7 @@
+A new address for your studio.
+
+Confirm this email address change for your TailorMade account.
+
+{{ .ConfirmationURL }}
+
+If you did not request this email, you can ignore it. Never share your sign-in link.

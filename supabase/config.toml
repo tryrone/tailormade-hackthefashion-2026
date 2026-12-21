@@ -1,0 +1,77 @@
+project_id = "tailormade"
+[api]
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+[db]
+port = 54322
+major_version = 17
+[auth]
+minimum_password_length = 12
+site_url = "tailormade://auth"
+additional_redirect_urls = ["tailormade://auth-callback", "http://localhost:8081/auth-callback", "tailormade://auth", "http://localhost:8081/auth", "http://localhost:5173"]
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+[functions.checkout]
+verify_jwt = false
+[functions.paystack-webhook]
+verify_jwt = false
+[functions.notification-worker]
+verify_jwt = false
+
+[functions.invite-maker]
+verify_jwt = false
+
+[functions.email-worker]
+verify_jwt = false
+
+[functions.bachs-webhook]
+verify_jwt = false
+[functions.korapay-webhook]
+verify_jwt = false
+[functions.deletion-worker]
+verify_jwt = false
+
+[functions.operations-health]
+verify_jwt = false
+
+[functions.places]
+verify_jwt = false
+
+[functions.reference-preview-worker]
+verify_jwt = false
+[functions.reference-preview-asset]
+verify_jwt = false
+
+[functions.design-analysis]
+verify_jwt = false
+
+[functions.automatic-image]
+verify_jwt = false
+[functions.automatic-image-worker]
+verify_jwt = false
+
+[functions.media]
+verify_jwt = false
+
+[functions.garment-media]
+verify_jwt = false
+
+# Existing service-role authentication is enforced inside the maintenance handler.
+[functions.media-maintenance]
+verify_jwt = false
+
+# Service-authenticated, read-only staging acceptance preflight; refuses other projects.
+[functions.staging-readiness]
+verify_jwt = false
+
+# The handler verifies the JWT, then checks its staging-only account allowlist.
+[functions.clothsy-demo]
+verify_jwt = false
+
+# The handler verifies Supabase Auth and the staging tester allowlist.
+[functions.clothsy-selected]
+verify_jwt = false

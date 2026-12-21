@@ -1,0 +1,71 @@
+{
+  "purpose": "Actual stock model choices; visual illustration only, never fitted measurements.",
+  "camera": {
+    "position": [
+      0,
+      1.12,
+      4.1
+    ],
+    "lookAt": [
+      0,
+      1.12,
+      0
+    ],
+    "fov": 35
+  },
+  "sources": {
+    "apps/mobile/src/body3d/model.json": "75d8fd52ca7dee2750e90ce053e75d53542e70ac29e6148eabb0e1dd20b38a8b",
+    "apps/mobile/src/body3d/illustrativeShape.js": "c500745a0efabc300ea93ae868e151a9c3f5d0c8746727d8481e653ff4c0a5f9",
+    "apps/mobile/src/body3d/illustrativeMasculineShape.js": "ec39ced0d3f967f28af6a9fd674b9629402f2a18c2902a906ad24d2299eb2e60"
+  },
+  "files": [
+    {
+      "form": "feminine",
+      "shape": "standard",
+      "path": "apps/mobile/assets/models/feminine-standard.png",
+      "sha256": "0027ef0c064b235f4592a61ade07b0ba38969461c3ba7e8e238e3feff7f31979"
+    },
+    {
+      "form": "feminine",
+      "shape": "fuller-bust",
+      "path": "apps/mobile/assets/models/feminine-fuller-bust.png",
+      "sha256": "b6402e21818a1bc1a12a36f0b360bd3dc5ce42e5fcc5a8b4743e28e50a6f34a7"
+    },
+    {
+      "form": "feminine",
+      "shape": "fuller-hips",
+      "path": "apps/mobile/assets/models/feminine-fuller-hips.png",
+      "sha256": "d86c326b6752da92f734f3ecfa8378ac75b7f9fc659aaffae853e452be8f7c79"
+    },
+    {
+      "form": "feminine",
+      "shape": "fuller-hips-and-seat",
+      "path": "apps/mobile/assets/models/feminine-fuller-hips-and-seat.png",
+      "sha256": "9d90e1565781e5cdcc0f1965117852c3dafec4e416eaeb8c7544e2fed80d1a90"
+    },
+    {
+      "form": "feminine",
+      "shape": "curvier",
+      "path": "apps/mobile/assets/models/feminine-curvier.png",
+      "sha256": "3b048f34d1f0e43e646c011db97f77dcf63e47be0e7d4d2cdd0e04212e38ac4a"
+    },
+    {
+      "form": "masculine",
+      "shape": "standard",
+      "path": "apps/mobile/assets/models/masculine-standard.png",
+      "sha256": "c1df6e247bbb33169c3f92098fd9927f96ce080873e3d7ac5dce71f43d516eab"
+    },
+    {
+      "form": "masculine",
+      "shape": "broader-shoulders",
+      "path": "apps/mobile/assets/models/masculine-broader-shoulders.png",
+      "sha256": "265cb1885e7c5b664caecf3890781a184c33b9a72aaa59f7c1e7059b0433e9d6"
+    },
+    {
+      "form": "masculine",
+      "shape": "fuller-torso",
+      "path": "apps/mobile/assets/models/masculine-fuller-torso.png",
+      "sha256": "35e4031b641af0f911d70f40fad5013fb3b7b8befbb905e80839113a7aabd554"
+    }
+  ]
+}
